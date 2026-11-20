@@ -5,7 +5,7 @@
 #include "Effects.h"
 
 // Every parameter id, in one list so the processor can index raw values without string lookups
-#define DUOFORTY_PARAMS(X) \
+#define OOLONGDECAY_PARAMS(X) \
     X(mode) X(voices) X(glide) X(bend) X(velSens) X(volume) \
     X(o1Wave) X(o1Oct) X(o1Pw) X(o1Level) X(subOct) X(subLevel) \
     X(o2Wave) X(o2Oct) X(o2Semi) X(o2Detune) X(o2Pw) X(o2Level) X(sync) X(xmod) X(noise) \
@@ -20,20 +20,20 @@
 
 namespace pid
 {
-    #define DUOFORTY_ENUM(name) name,
-    enum : int { DUOFORTY_PARAMS (DUOFORTY_ENUM) count };
-    #undef DUOFORTY_ENUM
+    #define OOLONGDECAY_ENUM(name) name,
+    enum : int { OOLONGDECAY_PARAMS (OOLONGDECAY_ENUM) count };
+    #undef OOLONGDECAY_ENUM
 }
 
-class DuoFortyProcessor : public juce::AudioProcessor
+class OolongDecayProcessor : public juce::AudioProcessor
 {
 public:
     static constexpr int maxVoices = 16;
     static constexpr int numSeqSteps = 8;
     enum VoiceMode { modeMono, modeDuo, modePoly };
 
-    DuoFortyProcessor();
-    ~DuoFortyProcessor() override = default;
+    OolongDecayProcessor();
+    ~OolongDecayProcessor() override = default;
 
     void prepareToPlay (double sampleRate, int samplesPerBlock) override;
     void releaseResources() override {}
@@ -123,5 +123,5 @@ private:
     float lastGain = 0.5f;
     int currentProgram = 0;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DuoFortyProcessor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OolongDecayProcessor)
 };

@@ -1,21 +1,21 @@
 #!/bin/bash
-# Builds dist/Duo-Forty-<version>-mac-arm64.pkg from a Release build.
+# Builds dist/Oolong-Decay-<version>-mac-arm64.pkg from a Release build.
 # Usage: installer/build_installer.sh   (run from anywhere; builds first if needed)
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-version=$(sed -n 's/^project(DuoForty VERSION \(.*\))/\1/p' "$repo/CMakeLists.txt")
-artefacts="$repo/build/DuoForty_artefacts/Release"
+version=$(sed -n 's/^project(OolongDecay VERSION \(.*\))/\1/p' "$repo/CMakeLists.txt")
+artefacts="$repo/build/OolongDecay_artefacts/Release"
 work="$repo/build/installer"
-out="$repo/dist/Duo-Forty-$version-mac-arm64.pkg"
+out="$repo/dist/Oolong-Decay-$version-mac-arm64.pkg"
 
 cmake -S "$repo" -B "$repo/build" -G Ninja -DCMAKE_BUILD_TYPE=Release > /dev/null
-cmake --build "$repo/build" --target DuoForty_AU DuoForty_VST3
+cmake --build "$repo/build" --target OolongDecay_AU OolongDecay_VST3
 
 rm -rf "$work"
 mkdir -p "$work/au/Library/Audio/Plug-Ins/Components" "$work/vst3/Library/Audio/Plug-Ins/VST3" "$work/resources" "$repo/dist"
-cp -R "$artefacts/AU/Duo Forty.component" "$work/au/Library/Audio/Plug-Ins/Components/"
-cp -R "$artefacts/VST3/Duo Forty.vst3" "$work/vst3/Library/Audio/Plug-Ins/VST3/"
+cp -R "$artefacts/AU/Oolong Decay.component" "$work/au/Library/Audio/Plug-Ins/Components/"
+cp -R "$artefacts/VST3/Oolong Decay.vst3" "$work/vst3/Library/Audio/Plug-Ins/VST3/"
 sed "s/__VERSION__/$version/" "$repo/installer/resources/welcome.html" > "$work/resources/welcome.html"
 
 # One component package per format. Bundle relocation is turned off, otherwise
@@ -32,13 +32,13 @@ component_pkg () {
              --identifier "$id" --version "$version" --install-location / \
              ${scripts:+--scripts "$scripts"} "$work/$name.pkg"
 }
-component_pkg au "$work/au" com.mattenglund.duoforty.au "$repo/installer/scripts"
-component_pkg vst3 "$work/vst3" com.mattenglund.duoforty.vst3
+component_pkg au "$work/au" com.mattenglund.oolongdecay.au "$repo/installer/scripts"
+component_pkg vst3 "$work/vst3" com.mattenglund.oolongdecay.vst3
 
 cat > "$work/distribution.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-    <title>Duo Forty $version</title>
+    <title>Oolong Decay $version</title>
     <welcome file="welcome.html"/>
     <options customize="allow" require-scripts="false" hostArchitectures="arm64"/>
     <domains enable_localSystem="true"/>
@@ -48,13 +48,13 @@ cat > "$work/distribution.xml" <<EOF
         <line choice="vst3"/>
     </choices-outline>
     <choice id="au" title="Audio Unit (Logic, Live)" description="Installs to /Library/Audio/Plug-Ins/Components">
-        <pkg-ref id="com.mattenglund.duoforty.au"/>
+        <pkg-ref id="com.mattenglund.oolongdecay.au"/>
     </choice>
     <choice id="vst3" title="VST3 (Live)" description="Installs to /Library/Audio/Plug-Ins/VST3">
-        <pkg-ref id="com.mattenglund.duoforty.vst3"/>
+        <pkg-ref id="com.mattenglund.oolongdecay.vst3"/>
     </choice>
-    <pkg-ref id="com.mattenglund.duoforty.au" version="$version">au.pkg</pkg-ref>
-    <pkg-ref id="com.mattenglund.duoforty.vst3" version="$version">vst3.pkg</pkg-ref>
+    <pkg-ref id="com.mattenglund.oolongdecay.au" version="$version">au.pkg</pkg-ref>
+    <pkg-ref id="com.mattenglund.oolongdecay.vst3" version="$version">vst3.pkg</pkg-ref>
 </installer-gui-script>
 EOF
 

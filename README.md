@@ -1,4 +1,4 @@
-# Duo Forty
+# Oolong Decay
 
 A two-oscillator analog-style synth with a four-pole low-pass filter inspired by the SSM2040 design, mono/duo/poly voicing, a tempo-synced LFO with sample-and-hold, an 8-step sequencer, and a built-in effects chain. AU and VST3 instrument for Apple Silicon Macs (macOS 12+), built with JUCE 8.0.15.
 
@@ -30,19 +30,19 @@ A two-oscillator analog-style synth with a four-pole low-pass filter inspired by
 
 ## Install on the music Mac
 
-**Installer (recommended):** copy `Duo-Forty-<version>-mac-arm64.pkg` over and double-click it. It asks for your Mac password and installs:
-- `Duo Forty.component` (Logic and Live) to `/Library/Audio/Plug-Ins/Components/`
-- `Duo Forty.vst3` (Live) to `/Library/Audio/Plug-Ins/VST3/`
+**Installer (recommended):** copy `Oolong-Decay-<version>-mac-arm64.pkg` over and double-click it. It asks for your Mac password and installs:
+- `Oolong Decay.component` (Logic and Live) to `/Library/Audio/Plug-Ins/Components/`
+- `Oolong Decay.vst3` (Live) to `/Library/Audio/Plug-Ins/VST3/`
 
 Click Customize on the Installation Type step to install only one format. The installer removes older hand-copied versions from `~/Library/Audio/Plug-Ins` so the synth does not show up twice.
 
-The installer is not signed with an Apple Developer ID, so the first time macOS says it "cannot verify" it. Click Done, open System Settings > Privacy & Security, scroll down, and click **Open Anyway** next to the Duo Forty message. Then open the installer again.
+The installer is not signed with an Apple Developer ID, so the first time macOS says it "cannot verify" it. Click Done, open System Settings > Privacy & Security, scroll down, and click **Open Anyway** next to the Oolong Decay message. Then open the installer again.
 
 After installing: in Live, open Settings > Plug-Ins, turn on "Use Audio Units v2" and/or "Use VST3 Plug-In System Folders", then Rescan. It appears under Plug-ins > Matt Englund. Logic scans on launch; it appears under AU Instruments > Matt Englund. Try it first in a throwaway project.
 
 **Manual (zip):** copy the `.component` to `~/Library/Audio/Plug-Ins/Components/` and the `.vst3` to `~/Library/Audio/Plug-Ins/VST3/`, then clear the download flag:
 ```
-xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Duo Forty.component" ~/Library/Audio/Plug-Ins/VST3/"Duo Forty.vst3"
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/"Oolong Decay.component" ~/Library/Audio/Plug-Ins/VST3/"Oolong Decay.vst3"
 ```
 
 **Uninstall:** delete the two bundles from `/Library/Audio/Plug-Ins/Components/` and `/Library/Audio/Plug-Ins/VST3/`.
@@ -57,7 +57,7 @@ cmake --build build
 ./build/StressTest_artefacts/Release/StressTest                 # stress test + CPU benchmark
 ./build/StressTest_artefacts/Release/StressTest --demo demos    # render every preset to WAV
 ./build/StressTest_artefacts/Release/StressTest --snapshot ui.png 1.0
-installer/build_installer.sh                                   # builds dist/Duo-Forty-<version>-mac-arm64.pkg
+installer/build_installer.sh                                   # builds dist/Oolong-Decay-<version>-mac-arm64.pkg
 ```
 
 Only the Xcode command line tools are needed (no full Xcode). Requires `cmake` and `ninja` (Homebrew).

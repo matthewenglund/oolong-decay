@@ -25,13 +25,13 @@ namespace
         }
     };
 
-    void setParam (DuoFortyProcessor& proc, const char* id, float plainValue)
+    void setParam (OolongDecayProcessor& proc, const char* id, float plainValue)
     {
         auto* p = proc.apvts.getParameter (id);
         p->setValueNotifyingHost (p->convertTo0to1 (plainValue));
     }
 
-    void randomiseParameters (DuoFortyProcessor& proc, juce::Random& rng)
+    void randomiseParameters (OolongDecayProcessor& proc, juce::Random& rng)
     {
         for (auto* param : proc.getParameters())
             param->setValueNotifyingHost (rng.nextFloat());
@@ -45,7 +45,7 @@ namespace
 
     // Render `seconds` of audio, calling `makeMidi` before each block
     template <typename MidiFn>
-    RenderResult render (DuoFortyProcessor& proc, FakePlayHead& head, double sr, int block, double seconds, MidiFn&& makeMidi)
+    RenderResult render (OolongDecayProcessor& proc, FakePlayHead& head, double sr, int block, double seconds, MidiFn&& makeMidi)
     {
         RenderResult result;
         juce::AudioBuffer<float> buffer (2, block);
@@ -79,7 +79,7 @@ int main (int argc, char** argv)
     // `StressTest --snapshot out.png [scale]` renders the editor to an image instead of testing
     if ((argc == 3 || argc == 4) && juce::String (argv[1]) == "--snapshot")
     {
-        DuoFortyProcessor proc;
+        OolongDecayProcessor proc;
         proc.apvts.state.setProperty ("uiScale", argc == 4 ? juce::String (argv[3]).getDoubleValue() : 1.0, nullptr);
         std::unique_ptr<juce::AudioProcessorEditor> editor (proc.createEditor());
         const auto image = editor->createComponentSnapshot (editor->getLocalBounds(), true, 1.0f);
@@ -102,7 +102,7 @@ int main (int argc, char** argv)
         const int notes[] = { 48, 51, 55, 58 };
         for (int i = 0; i < (int) factoryPresets().size(); ++i)
         {
-            DuoFortyProcessor proc;
+            OolongDecayProcessor proc;
             FakePlayHead head;
             proc.setPlayHead (&head);
             proc.setPlayConfigDetails (0, 2, sr, block);
@@ -158,7 +158,7 @@ int main (int argc, char** argv)
         for (int block : blockSizes)
             for (int mode = 0; mode < 3; ++mode)
             {
-                DuoFortyProcessor proc;
+                OolongDecayProcessor proc;
                 FakePlayHead head;
                 head.playing = rng.nextBool();
                 proc.setPlayHead (&head);
@@ -198,7 +198,7 @@ int main (int argc, char** argv)
         std::printf ("Presets (C minor chord, 2 s held + 2 s release):\n");
         for (int i = 0; i < (int) factoryPresets().size(); ++i)
         {
-            DuoFortyProcessor proc;
+            OolongDecayProcessor proc;
             FakePlayHead head;
             proc.setPlayHead (&head);
             proc.setPlayConfigDetails (0, 2, sr, block);
@@ -223,7 +223,7 @@ int main (int argc, char** argv)
 
     // 3. Save/restore round trip
     {
-        DuoFortyProcessor a, b;
+        OolongDecayProcessor a, b;
         randomiseParameters (a, rng);
         juce::MemoryBlock state;
         a.getStateInformation (state);
@@ -243,7 +243,7 @@ int main (int argc, char** argv)
     {
         const double sr = 48000.0;
         const int block = 128;
-        DuoFortyProcessor proc;
+        OolongDecayProcessor proc;
         FakePlayHead head;
         proc.setPlayHead (&head);
         proc.setPlayConfigDetails (0, 2, sr, block);

@@ -6,8 +6,8 @@
 console_user=$(stat -f%Su /dev/console)
 if [ -n "$console_user" ] && [ "$console_user" != "root" ]; then
     user_home=$(dscl . -read "/Users/$console_user" NFSHomeDirectory | awk '{print $2}')
-    rm -rf "$user_home/Library/Audio/Plug-Ins/Components/Duo Forty.component"
-    rm -rf "$user_home/Library/Audio/Plug-Ins/VST3/Duo Forty.vst3"
+    rm -rf "$user_home/Library/Audio/Plug-Ins/Components/Oolong Decay.component"
+    rm -rf "$user_home/Library/Audio/Plug-Ins/VST3/Oolong Decay.vst3"
 fi
 
 # Make the system notice the new Audio Unit without a restart

@@ -16,7 +16,7 @@ namespace
 
 //==============================================================================
 
-DuoFortyCanvas::DuoFortyCanvas (DuoFortyProcessor& p) : proc (p)
+OolongDecayCanvas::OolongDecayCanvas (OolongDecayProcessor& p) : proc (p)
 {
     lnf.setColour (juce::Slider::rotarySliderFillColourId, accent);
     lnf.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff3a3d45));
@@ -75,12 +75,12 @@ DuoFortyCanvas::DuoFortyCanvas (DuoFortyProcessor& p) : proc (p)
     setSize (width, height);
 }
 
-DuoFortyCanvas::~DuoFortyCanvas()
+OolongDecayCanvas::~OolongDecayCanvas()
 {
     setLookAndFeel (nullptr);
 }
 
-void DuoFortyCanvas::addRow (int y, int rows, const std::vector<SectionSpec>& sections)
+void OolongDecayCanvas::addRow (int y, int rows, const std::vector<SectionSpec>& sections)
 {
     // Sections share the row width in proportion to their column counts
     int totalCols = 0;
@@ -110,7 +110,7 @@ void DuoFortyCanvas::addRow (int y, int rows, const std::vector<SectionSpec>& se
     }
 }
 
-void DuoFortyCanvas::addControl (const juce::String& id, const juce::String& labelText, juce::Rectangle<int> cell)
+void OolongDecayCanvas::addControl (const juce::String& id, const juce::String& labelText, juce::Rectangle<int> cell)
 {
     auto* param = proc.apvts.getParameter (id);
     jassert (param != nullptr);
@@ -163,7 +163,7 @@ void DuoFortyCanvas::addControl (const juce::String& id, const juce::String& lab
         seqControls[(size_t) (id.getTrailingIntValue() - 1)] = control;
 }
 
-void DuoFortyCanvas::setSeqStep (int step)
+void OolongDecayCanvas::setSeqStep (int step)
 {
     if (step != seqStep)
     {
@@ -172,13 +172,13 @@ void DuoFortyCanvas::setSeqStep (int step)
     }
 }
 
-void DuoFortyCanvas::paint (juce::Graphics& g)
+void OolongDecayCanvas::paint (juce::Graphics& g)
 {
     g.fillAll (background);
 
     g.setColour (accent);
     g.setFont (juce::FontOptions (26.0f, juce::Font::bold));
-    g.drawText ("DUO FORTY", margin, 10, 220, 32, juce::Justification::centredLeft);
+    g.drawText ("OOLONG DECAY", margin, 10, 270, 32, juce::Justification::centredLeft);
     g.setColour (text.withAlpha (0.6f));
     g.setFont (juce::FontOptions (12.0f));
     g.drawText ("PRESET", 290, 12, 62, 28, juce::Justification::centredRight);
@@ -202,7 +202,7 @@ void DuoFortyCanvas::paint (juce::Graphics& g)
 
 //==============================================================================
 
-DuoFortyEditor::DuoFortyEditor (DuoFortyProcessor& p)
+OolongDecayEditor::OolongDecayEditor (OolongDecayProcessor& p)
     : AudioProcessorEditor (&p), proc (p), canvas (p)
 {
     // Read the saved zoom first: setting resize limits below triggers resized(), which overwrites it
@@ -232,29 +232,29 @@ DuoFortyEditor::DuoFortyEditor (DuoFortyProcessor& p)
     };
 
     setResizable (true, true);
-    setResizeLimits (DuoFortyCanvas::width / 2, DuoFortyCanvas::height / 2,
-                     DuoFortyCanvas::width * 5 / 2, DuoFortyCanvas::height * 5 / 2);
-    getConstrainer()->setFixedAspectRatio ((double) DuoFortyCanvas::width / DuoFortyCanvas::height);
+    setResizeLimits (OolongDecayCanvas::width / 2, OolongDecayCanvas::height / 2,
+                     OolongDecayCanvas::width * 5 / 2, OolongDecayCanvas::height * 5 / 2);
+    getConstrainer()->setFixedAspectRatio ((double) OolongDecayCanvas::width / OolongDecayCanvas::height);
 
     setScale (savedScale);
     startTimerHz (30);
 }
 
-void DuoFortyEditor::setScale (float scale)
+void OolongDecayEditor::setScale (float scale)
 {
     scale = juce::jlimit (0.5f, 2.5f, scale);
-    setSize (juce::roundToInt (DuoFortyCanvas::width * scale), juce::roundToInt (DuoFortyCanvas::height * scale));
+    setSize (juce::roundToInt (OolongDecayCanvas::width * scale), juce::roundToInt (OolongDecayCanvas::height * scale));
 }
 
-void DuoFortyEditor::paint (juce::Graphics& g)
+void OolongDecayEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
 }
 
-void DuoFortyEditor::resized()
+void OolongDecayEditor::resized()
 {
-    const float scale = (float) getWidth() / (float) DuoFortyCanvas::width;
-    canvas.setBounds (0, 0, DuoFortyCanvas::width, DuoFortyCanvas::height);
+    const float scale = (float) getWidth() / (float) OolongDecayCanvas::width;
+    canvas.setBounds (0, 0, OolongDecayCanvas::width, OolongDecayCanvas::height);
     canvas.setTransform (juce::AffineTransform::scale (scale));
     proc.apvts.state.setProperty ("uiScale", scale, nullptr);
 
@@ -265,7 +265,7 @@ void DuoFortyEditor::resized()
     canvas.zoomBox.setSelectedId (zoomId, juce::dontSendNotification);
 }
 
-void DuoFortyEditor::timerCallback()
+void OolongDecayEditor::timerCallback()
 {
     canvas.setSeqStep (proc.seqStepUi.load (std::memory_order_relaxed));
     if (canvas.presetBox.getSelectedId() != proc.getCurrentProgram() + 1)

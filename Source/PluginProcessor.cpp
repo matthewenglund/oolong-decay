@@ -7,9 +7,9 @@ namespace
     using Attr = juce::AudioParameterFloatAttributes;
 
     constexpr const char* ids[] = {
-        #define DUOFORTY_NAME(name) #name,
-        DUOFORTY_PARAMS (DUOFORTY_NAME)
-        #undef DUOFORTY_NAME
+        #define OOLONGDECAY_NAME(name) #name,
+        OOLONGDECAY_PARAMS (OOLONGDECAY_NAME)
+        #undef OOLONGDECAY_NAME
     };
 
     constexpr double lfoDivBeats[] = { 4.0, 2.0, 1.0, 0.5, 0.25, 2.0 / 3.0, 1.0 / 3.0, 1.0 / 6.0 };
@@ -63,9 +63,9 @@ namespace
     }
 }
 
-juce::String DuoFortyProcessor::paramId (int index) { return ids[index]; }
+juce::String OolongDecayProcessor::paramId (int index) { return ids[index]; }
 
-DuoFortyProcessor::DuoFortyProcessor()
+OolongDecayProcessor::OolongDecayProcessor()
     : AudioProcessor (BusesProperties().withOutput ("Output", juce::AudioChannelSet::stereo(), true)),
       apvts (*this, nullptr, "PARAMS", createLayout())
 {
@@ -76,7 +76,7 @@ DuoFortyProcessor::DuoFortyProcessor()
     }
 }
 
-juce::AudioProcessorValueTreeState::ParameterLayout DuoFortyProcessor::createLayout()
+juce::AudioProcessorValueTreeState::ParameterLayout OolongDecayProcessor::createLayout()
 {
     using namespace juce;
     AudioProcessorValueTreeState::ParameterLayout layout;
@@ -184,12 +184,12 @@ juce::AudioProcessorValueTreeState::ParameterLayout DuoFortyProcessor::createLay
     return layout;
 }
 
-bool DuoFortyProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
+bool OolongDecayProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
 {
     return layouts.getMainOutputChannelSet() == juce::AudioChannelSet::stereo();
 }
 
-void DuoFortyProcessor::prepareToPlay (double sampleRate, int)
+void OolongDecayProcessor::prepareToPlay (double sampleRate, int)
 {
     sr = sampleRate;
     for (auto& v : voices)
@@ -207,7 +207,7 @@ void DuoFortyProcessor::prepareToPlay (double sampleRate, int)
 //==============================================================================
 // Block processing
 
-void DuoFortyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
+void OolongDecayProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     // Real-time rules: no allocation, no locks, no logging in here.
     juce::ScopedNoDenormals noDenormals;
@@ -311,7 +311,7 @@ void DuoFortyProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::Mi
     lastGain = gain;
 }
 
-void DuoFortyProcessor::render (float* left, int start, int numSamples)
+void OolongDecayProcessor::render (float* left, int start, int numSamples)
 {
     constexpr int controlBlock = 16;   // LFO, sequencer, pitch and cutoff update every 16 samples
     while (numSamples > 0)
@@ -334,7 +334,7 @@ void DuoFortyProcessor::render (float* left, int start, int numSamples)
     }
 }
 
-void DuoFortyProcessor::updateLfo (int numSamples, double ppq)
+void OolongDecayProcessor::updateLfo (int numSamples, double ppq)
 {
     const float previous = lfoPhase;
     const double beats = lfoDivBeats[juce::jlimit (0, 7, (int) get (pid::lfoDiv))];
@@ -366,7 +366,7 @@ void DuoFortyProcessor::updateLfo (int numSamples, double ppq)
     mod.lfo = lfoValue;
 }
 
-void DuoFortyProcessor::updateSequencer (int numSamples, double ppq)
+void OolongDecayProcessor::updateSequencer (int numSamples, double ppq)
 {
     bool anyKeyDown = false;
     for (auto& v : voices)
@@ -412,7 +412,7 @@ void DuoFortyProcessor::updateSequencer (int numSamples, double ppq)
 //==============================================================================
 // Notes
 
-void DuoFortyProcessor::handleMidi (const juce::MidiMessage& m)
+void OolongDecayProcessor::handleMidi (const juce::MidiMessage& m)
 {
     if (m.isNoteOn())
         noteOn (m.getNoteNumber(), m.getFloatVelocity());
@@ -438,7 +438,7 @@ void DuoFortyProcessor::handleMidi (const juce::MidiMessage& m)
         allNotesOff (m.isAllSoundOff());
 }
 
-void DuoFortyProcessor::heldRange (float& low, float& high, float& last) const
+void OolongDecayProcessor::heldRange (float& low, float& high, float& last) const
 {
     low = 127.0f;
     high = 0.0f;
@@ -450,7 +450,7 @@ void DuoFortyProcessor::heldRange (float& low, float& high, float& last) const
     last = (float) held[(size_t) (heldCount - 1)];
 }
 
-void DuoFortyProcessor::noteOn (int note, float velocity)
+void OolongDecayProcessor::noteOn (int note, float velocity)
 {
     sustained[(size_t) note] = false;
     const bool firstKey = heldCount == 0;
@@ -494,7 +494,7 @@ void DuoFortyProcessor::noteOn (int note, float velocity)
     v.keyDown = true;
 }
 
-void DuoFortyProcessor::noteOff (int note)
+void OolongDecayProcessor::noteOff (int note)
 {
     if (sustainDown)
         sustained[(size_t) note] = true;
@@ -502,7 +502,7 @@ void DuoFortyProcessor::noteOff (int note)
         releaseNote (note);
 }
 
-void DuoFortyProcessor::releaseNote (int note)
+void OolongDecayProcessor::releaseNote (int note)
 {
     for (int i = 0; i < heldCount; ++i)
         if (held[(size_t) i] == note)
@@ -540,7 +540,7 @@ void DuoFortyProcessor::releaseNote (int note)
     }
 }
 
-void DuoFortyProcessor::allNotesOff (bool hard)
+void OolongDecayProcessor::allNotesOff (bool hard)
 {
     heldCount = 0;
     sustained.fill (false);
@@ -556,7 +556,7 @@ void DuoFortyProcessor::allNotesOff (bool hard)
     }
 }
 
-Voice& DuoFortyProcessor::pickVoice (int note)
+Voice& OolongDecayProcessor::pickVoice (int note)
 {
     // Same key again, then a silent voice, then the oldest released voice, then the oldest voice
     Voice* releasing = nullptr;
@@ -583,21 +583,21 @@ Voice& DuoFortyProcessor::pickVoice (int note)
 //==============================================================================
 // Presets and state
 
-int DuoFortyProcessor::getNumPrograms() { return (int) factoryPresets().size(); }
+int OolongDecayProcessor::getNumPrograms() { return (int) factoryPresets().size(); }
 
-const juce::String DuoFortyProcessor::getProgramName (int index)
+const juce::String OolongDecayProcessor::getProgramName (int index)
 {
     const auto& presets = factoryPresets();
     return juce::isPositiveAndBelow (index, (int) presets.size()) ? juce::String (presets[(size_t) index].name) : juce::String();
 }
 
-void DuoFortyProcessor::setCurrentProgram (int index)
+void OolongDecayProcessor::setCurrentProgram (int index)
 {
     if (juce::isPositiveAndBelow (index, getNumPrograms()))
         applyPreset (index);
 }
 
-int DuoFortyProcessor::applyPreset (int index)
+int OolongDecayProcessor::applyPreset (int index)
 {
     const auto& preset = factoryPresets()[(size_t) index];
     currentProgram = index;
@@ -625,7 +625,7 @@ int DuoFortyProcessor::applyPreset (int index)
     return missing;
 }
 
-void DuoFortyProcessor::getStateInformation (juce::MemoryBlock& destData)
+void OolongDecayProcessor::getStateInformation (juce::MemoryBlock& destData)
 {
     auto state = apvts.copyState();
     state.setProperty ("program", currentProgram, nullptr);
@@ -633,7 +633,7 @@ void DuoFortyProcessor::getStateInformation (juce::MemoryBlock& destData)
         copyXmlToBinary (*xml, destData);
 }
 
-void DuoFortyProcessor::setStateInformation (const void* data, int sizeInBytes)
+void OolongDecayProcessor::setStateInformation (const void* data, int sizeInBytes)
 {
     if (auto xml = getXmlFromBinary (data, sizeInBytes))
         if (xml->hasTagName (apvts.state.getType()))
@@ -643,12 +643,12 @@ void DuoFortyProcessor::setStateInformation (const void* data, int sizeInBytes)
         }
 }
 
-juce::AudioProcessorEditor* DuoFortyProcessor::createEditor()
+juce::AudioProcessorEditor* OolongDecayProcessor::createEditor()
 {
-    return new DuoFortyEditor (*this);
+    return new OolongDecayEditor (*this);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()
 {
-    return new DuoFortyProcessor();
+    return new OolongDecayProcessor();
 }

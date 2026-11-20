@@ -3,7 +3,7 @@
 #include "PluginProcessor.h"
 
 // Compact combo boxes (the stock arrow area is too wide for the narrow cells)
-class DuoFortyLook : public juce::LookAndFeel_V4
+class OolongDecayLook : public juce::LookAndFeel_V4
 {
 public:
     juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::FontOptions (13.0f); }
@@ -30,13 +30,13 @@ public:
 
 // Fixed-size panel holding every control. The editor scales it as a whole,
 // so zoom and window resizing keep the layout identical at any size.
-class DuoFortyCanvas : public juce::Component
+class OolongDecayCanvas : public juce::Component
 {
 public:
     static constexpr int width = 1200, height = 650;
 
-    explicit DuoFortyCanvas (DuoFortyProcessor&);
-    ~DuoFortyCanvas() override;
+    explicit OolongDecayCanvas (OolongDecayProcessor&);
+    ~OolongDecayCanvas() override;
 
     void paint (juce::Graphics&) override;
     void setSeqStep (int step);
@@ -59,8 +59,8 @@ private:
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;
     using ComboAttachment  = juce::AudioProcessorValueTreeState::ComboBoxAttachment;
 
-    DuoFortyProcessor& proc;
-    DuoFortyLook lnf;
+    OolongDecayProcessor& proc;
+    OolongDecayLook lnf;
 
     std::vector<std::pair<juce::String, juce::Rectangle<int>>> sectionAreas;
     juce::OwnedArray<juce::Component> controls;
@@ -68,16 +68,16 @@ private:
     std::vector<std::unique_ptr<SliderAttachment>> sliderAttachments;
     std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
     std::vector<std::unique_ptr<ComboAttachment>> comboAttachments;
-    std::array<juce::Component*, DuoFortyProcessor::numSeqSteps> seqControls {};
+    std::array<juce::Component*, OolongDecayProcessor::numSeqSteps> seqControls {};
     int seqStep = -1;
 };
 
-class DuoFortyEditor : public juce::AudioProcessorEditor,
+class OolongDecayEditor : public juce::AudioProcessorEditor,
                        private juce::Timer
 {
 public:
-    explicit DuoFortyEditor (DuoFortyProcessor&);
-    ~DuoFortyEditor() override = default;
+    explicit OolongDecayEditor (OolongDecayProcessor&);
+    ~OolongDecayEditor() override = default;
 
     void paint (juce::Graphics&) override;
     void resized() override;
@@ -86,8 +86,8 @@ private:
     void timerCallback() override;
     void setScale (float scale);
 
-    DuoFortyProcessor& proc;
-    DuoFortyCanvas canvas;
+    OolongDecayProcessor& proc;
+    OolongDecayCanvas canvas;
 
-    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (DuoFortyEditor)
+    JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (OolongDecayEditor)
 };
