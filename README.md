@@ -76,3 +76,7 @@ Only the Xcode command line tools are needed (no full Xcode). Requires `cmake` a
 - Hard sync and cross mod are not band-limited, so very high synced notes can alias.
 - The filter is inspired by the SSM2040 topology (four poles, input saturation), not a circuit-level model.
 - No in-plugin preset saving yet; use the DAW's preset save.
+
+## License
+
+Copyright (C) 2026 Matt Englund. Licensed under the GNU Affero General Public License v3.0 (see `LICENSE`). Built with [JUCE](https://juce.com), used under its AGPLv3 license.
