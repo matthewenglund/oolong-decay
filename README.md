@@ -26,6 +26,8 @@ A two-oscillator analog-style synth with a four-pole low-pass filter inspired by
 
 **Presets:** 16 factory presets in the Preset menu at the top (also listed as host programs). Saving your own sounds works through the DAW's preset save (Live: the device's save button; Logic: the plug-in header's Save As).
 
+**Sliders:** most controls are horizontal sliders; the envelopes and sequencer steps are vertical faders. Drag from anywhere on a slider (it moves with the mouse, it doesn't jump to the click), Shift-drag for fine moves, double-click to reset to default, click the value to type one (`50%`, `1.2k`, `200 ms`), scroll wheel to nudge.
+
 **Zoom:** Zoom menu (75% to 200%) or drag the bottom-right corner. The size is saved with the project.
 
 ## Install on the music Mac

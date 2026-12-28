@@ -1,11 +1,24 @@
 #pragma once
 
 #include "PluginProcessor.h"
+#include "Faders.h"
 
-// Compact combo boxes (the stock arrow area is too wide for the narrow cells)
+// Compact combo boxes (the stock arrow area is too wide for the narrow cells) and faders
 class OolongDecayLook : public juce::LookAndFeel_V4
 {
 public:
+    void drawLinearSlider (juce::Graphics& g, int x, int y, int width, int height, float sliderPos, float, float,
+                           juce::Slider::SliderStyle, juce::Slider& slider) override
+    {
+        FaderDrawing::draw (g, x, y, width, height, sliderPos, slider);
+    }
+    int getSliderThumbRadius (juce::Slider&) override { return FaderDrawing::thumbRadius; }
+    juce::Label* createSliderTextBox (juce::Slider& slider) override
+    {
+        auto* label = juce::LookAndFeel_V4::createSliderTextBox (slider);
+        label->setFont (juce::FontOptions (13.0f));
+        return label;
+    }
     juce::Font getComboBoxFont (juce::ComboBox&) override { return juce::FontOptions (13.0f); }
     juce::Font getPopupMenuFont() override { return juce::FontOptions (14.0f); }
     void positionComboBoxText (juce::ComboBox& box, juce::Label& label) override
@@ -33,7 +46,7 @@ public:
 class OolongDecayCanvas : public juce::Component
 {
 public:
-    static constexpr int width = 1200, height = 650;
+    static constexpr int width = 1200, height = 708;
 
     explicit OolongDecayCanvas (OolongDecayProcessor&);
     ~OolongDecayCanvas() override;
@@ -45,15 +58,12 @@ public:
     juce::TextButton prevButton { "<" }, nextButton { ">" };
 
 private:
-    struct SectionSpec
-    {
-        juce::String title;
-        int cols;
-        juce::StringArray controls;   // "paramId|Label", or "" for an empty cell
-    };
-
-    void addRow (int y, int rows, const std::vector<SectionSpec>& sections);
-    void addControl (const juce::String& id, const juce::String& label, juce::Rectangle<int> cell);
+    // Layout helpers: a titled panel, a column of "label | control" rows, and a row of vertical faders
+    juce::Rectangle<int> addSection (const juce::String& title, juce::Rectangle<int> area);
+    void addRows (juce::Rectangle<int> area, const juce::StringArray& controls, int labelWidth);
+    void addFaders (juce::Rectangle<int> area, const juce::StringArray& controls);
+    juce::Component* addControl (const juce::String& id, const juce::String& label, juce::Rectangle<int> area,
+                                 bool vertical, int labelWidth);
 
     using SliderAttachment = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ButtonAttachment = juce::AudioProcessorValueTreeState::ButtonAttachment;

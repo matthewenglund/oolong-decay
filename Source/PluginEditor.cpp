@@ -4,7 +4,8 @@ namespace
 {
     constexpr int margin = 12;
     constexpr int gap = 8;
-    constexpr int cellHeight = 96;
+    constexpr int rowHeight = 26;
+    constexpr int rowGap = 2;
     constexpr int titleHeight = 26;
     constexpr float zoomLevels[] = { 0.75f, 1.0f, 1.25f, 1.5f, 2.0f };
 
@@ -20,7 +21,10 @@ OolongDecayCanvas::OolongDecayCanvas (OolongDecayProcessor& p) : proc (p)
 {
     lnf.setColour (juce::Slider::rotarySliderFillColourId, accent);
     lnf.setColour (juce::Slider::rotarySliderOutlineColourId, juce::Colour (0xff3a3d45));
-    lnf.setColour (juce::Slider::thumbColourId, accent.brighter (0.3f));
+    lnf.setColour (juce::Slider::thumbColourId, juce::Colour (0xffeeeeee));
+    lnf.setColour (juce::Slider::trackColourId, accent);
+    lnf.setColour (juce::Slider::backgroundColourId, juce::Colour (0xff3a3d45));
+    lnf.setColour (juce::Slider::textBoxBackgroundColourId, juce::Colours::transparentBlack);
     lnf.setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
     lnf.setColour (juce::Slider::textBoxTextColourId, text);
     lnf.setColour (juce::ComboBox::backgroundColourId, juce::Colour (0xff1d1f24));
@@ -47,30 +51,58 @@ OolongDecayCanvas::OolongDecayCanvas (OolongDecayProcessor& p) : proc (p)
     for (auto* c : { (juce::Component*) &presetBox, (juce::Component*) &prevButton, (juce::Component*) &nextButton, (juce::Component*) &zoomBox })
         addAndMakeVisible (c);
 
-    const int row1 = 52;
-    const int row2 = row1 + 2 * cellHeight + titleHeight + 4 + gap;
-    const int row3 = row2 + 2 * cellHeight + titleHeight + 4 + gap;
+    // Three bands of panels. Most controls are "label | slider | value" rows;
+    // the envelopes and sequencer steps are vertical faders.
+    const int top = 52;
+    const int bandA = titleHeight + 8 * (rowHeight + rowGap) + 6;
+    const int bandB = titleHeight + 7 * (rowHeight + rowGap) + 6;
+    const int bandC = titleHeight + 4 * (rowHeight + rowGap) + 6;
+    const int full = width - 2 * margin;
 
-    addRow (row1, 2, {
-        { "OSC 1", 3, { "o1Wave|Wave", "o1Oct|Octave", "o1Level|Level", "o1Pw|Pulse Width", "subOct|Sub", "subLevel|Sub Level" } },
-        { "OSC 2", 5, { "o2Wave|Wave", "o2Oct|Octave", "o2Semi|Semi", "o2Detune|Detune", "o2Level|Level",
-                        "o2Pw|Pulse Width", "sync|Sync", "xmod|Cross Mod", "noise|Noise", "" } },
-        { "FILTER", 3, { "cutoff|Cutoff", "reso|Resonance", "drive|Drive", "fEnvAmt|Env Amount", "keyTrack|Key Track" } },
-        { "VOICE", 3, { "mode|Mode", "voices|Voices", "glide|Glide", "bend|Bend", "velSens|Velocity", "volume|Volume" } } });
+    {
+        const int w = (full - 3 * gap) / 4;
+        juce::Rectangle<int> band (margin, top, full, bandA);
+        addRows (addSection ("OSC 1", band.removeFromLeft (w)),
+                 { "o1Wave|Wave", "o1Oct|Octave", "o1Level|Level", "o1Pw|Pulse Width", "subOct|Sub", "subLevel|Sub Level", "noise|Noise" }, 78);
+        band.removeFromLeft (gap);
+        addRows (addSection ("OSC 2", band.removeFromLeft (w)),
+                 { "o2Wave|Wave", "o2Oct|Octave", "o2Semi|Semi", "o2Detune|Detune", "o2Level|Level", "o2Pw|Pulse Width",
+                   "sync|Sync", "xmod|Cross Mod" }, 78);
+        band.removeFromLeft (gap);
+        addRows (addSection ("FILTER", band.removeFromLeft (w)),
+                 { "cutoff|Cutoff", "reso|Resonance", "drive|Drive", "fEnvAmt|Env Amount", "keyTrack|Key Track" }, 78);
+        band.removeFromLeft (gap);
+        addRows (addSection ("VOICE", band), { "mode|Mode", "voices|Voices", "glide|Glide", "bend|Bend", "velSens|Velocity", "volume|Volume" }, 78);
+    }
 
-    addRow (row2, 2, {
-        { "FILTER ENV", 2, { "fA|Attack", "fD|Decay", "fS|Sustain", "fR|Release" } },
-        { "AMP ENV", 2, { "aA|Attack", "aD|Decay", "aS|Sustain", "aR|Release" } },
-        { "LFO", 4, { "lfoWave|Wave", "lfoRate|Rate", "lfoSync|Sync", "lfoDiv|Division", "lfoPitch|> Pitch", "lfoCutoff|> Cutoff", "lfoPwm|> PWM", "" } },
-        { "SEQUENCER", 8, { "seqOn|Seq", "seqDiv|Division", "seqSteps|Steps", "seqGate|Gate", "", "", "", "",
-                            "seq1|1", "seq2|2", "seq3|3", "seq4|4", "seq5|5", "seq6|6", "seq7|7", "seq8|8" } } });
+    {
+        juce::Rectangle<int> band (margin, top + bandA + gap, full, bandB);
+        addFaders (addSection ("FILTER ENV", band.removeFromLeft (190)), { "fA|A", "fD|D", "fS|S", "fR|R" });
+        band.removeFromLeft (gap);
+        addFaders (addSection ("AMP ENV", band.removeFromLeft (190)), { "aA|A", "aD|D", "aS|S", "aR|R" });
+        band.removeFromLeft (gap);
+        addRows (addSection ("LFO", band.removeFromLeft (270)),
+                 { "lfoWave|Wave", "lfoRate|Rate", "lfoSync|Tempo Sync", "lfoDiv|Division", "lfoPitch|> Pitch", "lfoCutoff|> Cutoff", "lfoPwm|> PWM" }, 78);
+        band.removeFromLeft (gap);
+        auto seq = addSection ("SEQUENCER", band);
+        addRows (seq.removeFromLeft (230), { "seqOn|Sequencer", "seqDiv|Division", "seqSteps|Steps", "seqGate|Gate" }, 72);
+        seq.removeFromLeft (8);
+        addFaders (seq, { "seq1|1", "seq2|2", "seq3|3", "seq4|4", "seq5|5", "seq6|6", "seq7|7", "seq8|8" });
+    }
 
-    addRow (row3, 1, {
-        { "DRIVE", 2, { "distDrive|Drive", "distMix|Mix" } },
-        { "PHASER", 3, { "phRate|Rate", "phDepth|Depth", "phMix|Mix" } },
-        { "CHORUS / FLANGER", 4, { "chMode|Mode", "chRate|Rate", "chDepth|Depth", "chMix|Mix" } },
-        { "ECHO", 3, { "dlyTime|Time", "dlyFb|Feedback", "dlyMix|Mix" } },
-        { "REVERB", 2, { "revSize|Size", "revMix|Mix" } } });
+    {
+        const int w = (full - 4 * gap) / 5;
+        juce::Rectangle<int> band (margin, top + bandA + bandB + 2 * gap, full, bandC);
+        addRows (addSection ("DRIVE", band.removeFromLeft (w)), { "distDrive|Drive", "distMix|Mix" }, 52);
+        band.removeFromLeft (gap);
+        addRows (addSection ("PHASER", band.removeFromLeft (w)), { "phRate|Rate", "phDepth|Depth", "phMix|Mix" }, 52);
+        band.removeFromLeft (gap);
+        addRows (addSection ("CHORUS / FLANGER", band.removeFromLeft (w)), { "chMode|Mode", "chRate|Rate", "chDepth|Depth", "chMix|Mix" }, 52);
+        band.removeFromLeft (gap);
+        addRows (addSection ("ECHO", band.removeFromLeft (w)), { "dlyTime|Time", "dlyFb|Feedback", "dlyMix|Mix" }, 62);
+        band.removeFromLeft (gap);
+        addRows (addSection ("REVERB", band), { "revSize|Size", "revMix|Mix" }, 52);
+    }
 
     setSize (width, height);
 }
@@ -80,51 +112,49 @@ OolongDecayCanvas::~OolongDecayCanvas()
     setLookAndFeel (nullptr);
 }
 
-void OolongDecayCanvas::addRow (int y, int rows, const std::vector<SectionSpec>& sections)
+juce::Rectangle<int> OolongDecayCanvas::addSection (const juce::String& title, juce::Rectangle<int> area)
 {
-    // Sections share the row width in proportion to their column counts
-    int totalCols = 0;
-    for (const auto& s : sections)
-        totalCols += s.cols;
-    const float colWidth = (float) (width - 2 * margin - gap * ((int) sections.size() - 1)) / (float) totalCols;
+    sectionAreas.emplace_back (title, area);
+    return area.withTrimmedTop (titleHeight).reduced (8, 0).withTrimmedBottom (6);
+}
 
-    float x = (float) margin;
-    for (const auto& s : sections)
+void OolongDecayCanvas::addRows (juce::Rectangle<int> area, const juce::StringArray& ids, int labelWidth)
+{
+    for (const auto& spec : ids)
     {
-        const int w = juce::roundToInt (colWidth * (float) s.cols);
-        const juce::Rectangle<int> area ((int) x, y, w, rows * cellHeight + titleHeight + 4);
-        sectionAreas.emplace_back (s.title, area);
-
-        const int cellWidth = (w - 8) / s.cols;
-        for (int i = 0; i < s.controls.size(); ++i)
-        {
-            if (s.controls[i].isEmpty())
-                continue;
-            const auto cell = juce::Rectangle<int> (area.getX() + 4 + (i % s.cols) * cellWidth,
-                                                    area.getY() + titleHeight + (i / s.cols) * cellHeight,
-                                                    cellWidth, cellHeight);
-            addControl (s.controls[i].upToFirstOccurrenceOf ("|", false, false),
-                        s.controls[i].fromFirstOccurrenceOf ("|", false, false), cell);
-        }
-        x += (float) w + gap;
+        auto row = area.removeFromTop (rowHeight);
+        area.removeFromTop (rowGap);
+        addControl (spec.upToFirstOccurrenceOf ("|", false, false), spec.fromFirstOccurrenceOf ("|", false, false),
+                    row, false, labelWidth);
     }
 }
 
-void OolongDecayCanvas::addControl (const juce::String& id, const juce::String& labelText, juce::Rectangle<int> cell)
+void OolongDecayCanvas::addFaders (juce::Rectangle<int> area, const juce::StringArray& ids)
+{
+    const int w = area.getWidth() / ids.size();
+    for (const auto& spec : ids)
+    {
+        const auto id = spec.upToFirstOccurrenceOf ("|", false, false);
+        auto* control = addControl (id, spec.fromFirstOccurrenceOf ("|", false, false), area.removeFromLeft (w), true, 0);
+
+        if (id.startsWith ("seq") && id.substring (3).containsOnly ("0123456789"))
+            seqControls[(size_t) (id.getTrailingIntValue() - 1)] = control;
+    }
+}
+
+juce::Component* OolongDecayCanvas::addControl (const juce::String& id, const juce::String& labelText, juce::Rectangle<int> area,
+                                                bool vertical, int labelWidth)
 {
     auto* param = proc.apvts.getParameter (id);
     jassert (param != nullptr);
     if (param == nullptr)
-        return;
+        return nullptr;
 
-    auto addLabel = [&] (juce::Rectangle<int> area)
-    {
-        auto* label = labels.add (new juce::Label ({}, labelText));
-        label->setJustificationType (juce::Justification::centred);
-        label->setFont (juce::FontOptions (12.0f));
-        label->setBounds (area);
-        addAndMakeVisible (label);
-    };
+    auto* label = labels.add (new juce::Label ({}, labelText));
+    label->setFont (juce::FontOptions (13.0f));
+    label->setJustificationType (vertical ? juce::Justification::centred : juce::Justification::centredLeft);
+    label->setBounds (vertical ? area.removeFromTop (18) : area.removeFromLeft (labelWidth));
+    addAndMakeVisible (label);
 
     juce::Component* control = nullptr;
 
@@ -133,34 +163,33 @@ void OolongDecayCanvas::addControl (const juce::String& id, const juce::String& 
         auto* box = new juce::ComboBox();
         box->addItemList (choice->choices, 1);
         comboAttachments.push_back (std::make_unique<ComboAttachment> (proc.apvts, id, *box));
-        addLabel (cell.removeFromTop (18));
-        box->setBounds (cell.reduced (4, 0).withSizeKeepingCentre (cell.getWidth() - 8, 26).withY (cell.getY() + 14));
+        box->setBounds (area.withSizeKeepingCentre (area.getWidth(), 24));
         control = box;
     }
     else if (dynamic_cast<juce::AudioParameterBool*> (param) != nullptr)
     {
-        auto* button = new juce::TextButton (labelText);
+        auto* button = new juce::TextButton ("On");
         button->setClickingTogglesState (true);
         buttonAttachments.push_back (std::make_unique<ButtonAttachment> (proc.apvts, id, *button));
-        button->setBounds (cell.withSizeKeepingCentre (cell.getWidth() - 12, 28).withY (cell.getY() + 32));
+        button->setBounds (area.withSizeKeepingCentre (area.getWidth(), 24).withWidth (56));
         control = button;
     }
     else
     {
-        auto* knob = new juce::Slider (juce::Slider::RotaryVerticalDrag, juce::Slider::TextBoxBelow);
-        knob->setTextBoxStyle (juce::Slider::TextBoxBelow, false, cell.getWidth() - 4, 16);
-        knob->setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
-        sliderAttachments.push_back (std::make_unique<SliderAttachment> (proc.apvts, id, *knob));
-        addLabel (cell.removeFromTop (16));
-        knob->setBounds (cell.reduced (2, 2));
-        control = knob;
+        auto* fader = new FaderSlider (vertical);
+        if (vertical)
+            fader->setTextBoxStyle (juce::Slider::TextBoxBelow, false, area.getWidth(), 18);
+        else
+            fader->setTextBoxStyle (juce::Slider::TextBoxRight, false, 62, 22);
+        sliderAttachments.push_back (std::make_unique<SliderAttachment> (proc.apvts, id, *fader));
+        fader->setupFrom (*param);
+        fader->setBounds (area);
+        control = fader;
     }
 
     controls.add (control);
     addAndMakeVisible (control);
-
-    if (id.startsWith ("seq") && id.getTrailingIntValue() >= 1 && id.substring (3).containsOnly ("0123456789"))
-        seqControls[(size_t) (id.getTrailingIntValue() - 1)] = control;
+    return control;
 }
 
 void OolongDecayCanvas::setSeqStep (int step)
@@ -196,7 +225,7 @@ void OolongDecayCanvas::paint (juce::Graphics& g)
     if (juce::isPositiveAndBelow (seqStep, (int) seqControls.size()) && seqControls[(size_t) seqStep] != nullptr)
     {
         g.setColour (accent.withAlpha (0.25f));
-        g.fillRoundedRectangle (seqControls[(size_t) seqStep]->getBounds().expanded (2, 20).withTrimmedBottom (18).toFloat(), 5.0f);
+        g.fillRoundedRectangle (seqControls[(size_t) seqStep]->getBounds().withTrimmedTop (-18).expanded (1, 2).toFloat(), 5.0f);
     }
 }
 
